@@ -1,3 +1,5 @@
+import { escapeText } from "./markdown.mjs";
+
 const profiles = {
   ecommerce: [15, 15, 20, 15, 15, 10, 10],
   saas: [20, 25, 10, 10, 0, 20, 15],
@@ -49,7 +51,6 @@ function resourceStatus(file, missing = "warning") {
   if (file && [200, 404, 410].includes(file.status)) return missing;
   return "unknown";
 }
-const escapeMarkdown = (text) => String(text).replace(/[\\`*_{}\[\]()<>#+.!|&]/g, "\\$&");
 
 export function buildReport(crawl, requestedProfile) {
   const profile = requestedProfile === "auto" ? selectProfile(crawl) : requestedProfile;
@@ -115,17 +116,19 @@ export function buildReport(crawl, requestedProfile) {
     "Link to current terms and any applicable shipping or return policies.", "Agents need sufficient evidence to answer policy questions.");
 
   const generated = [
-    "# " + escapeMarkdown(pages[0].title || new URL(url).hostname),
+    "# " + escapeText(pages[0].title || new URL(url).hostname),
     "", "## Public pages", "",
-    ...pages.map((page) => `- [${escapeMarkdown(page.title || new URL(page.url).pathname)}](<${page.url}>)`),
+    ...pages.map((page) => `- [${escapeText(page.title || new URL(page.url).pathname)}](<${page.url}>)`),
     "",
   ].join("\n");
   const markdown = pages.map((page) =>
-    `# ${escapeMarkdown(page.title || "Page")}\n\nSource: <${page.url}>\n\n${escapeMarkdown(page.text)}\n`).join("\n");
+    `# ${escapeText(page.title || "Page")}\n\nSource: <${page.url}>\n\n${page.markdown}\n`).join("\n");
   const scoreNow = score(findings, profile);
   const llmsFinding = findings.find(({ id }) => id === "llms");
   const fix = llmsFinding.status === "warning" && !files.llms.available && [404, 410].includes(files.llms.status)
     ? { status: "manual", path: "/llms.txt", before: `HTTP ${files.llms.status}`, after: generated,
+      patch: ["diff --git a/llms.txt b/llms.txt", "new file mode 100644", "--- /dev/null", "+++ b/llms.txt",
+        `@@ -0,0 +1,${generated.trimEnd().split("\n").length} @@`, ...generated.trimEnd().split("\n").map((line) => "+" + line), ""].join("\n"),
       estimatedScore: score(findings.map((finding) => finding === llmsFinding ? { ...finding, status: "pass" } : finding), profile).overall,
       instructions: "Review the proposed file, then publish it at the website root. For Next.js or Vite, add public/llms.txt. For other hosts, upload it at the document root using your deployment process.",
       rollback: "Remove the added file from the deployment and redeploy." } : null;
@@ -137,6 +140,7 @@ export function buildReport(crawl, requestedProfile) {
     artifacts: [
       { name: "llms.txt", text: generated },
       { name: "site-content.md", text: markdown },
+      { name: "llms-full.txt", text: generated + "\n" + markdown },
       { name: "observations.json", text: JSON.stringify({
         website: url, profile, pages: pages.map(({ url, title, description, extractedAt, entities }) =>
           ({ url, title, description, extractedAt, entities })),

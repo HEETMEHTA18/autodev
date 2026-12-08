@@ -80,7 +80,7 @@ Pass earns full credit, warning earns half, and fail earns zero. Unknown finding
 
 - The crawler accepts public HTTP(S) hostnames on default ports. It validates every DNS result, pins each request to a validated address, and refuses off-origin redirects. Robots rules are checked before crawling and on every internal redirect. Rate limits, crawl depth, response size, requests, and execution time are bounded.
 - Source content is parsed as data. HTML is never rendered or executed by the service or injected into the results page. JSON-LD values are marked unverified and retain source URLs and timestamps. The scan accepts no authentication credentials.
-- Convert missing-llms.txt findings into a proposed file only when the site returned 404 or 410. The preview carries a review checkbox before download. The estimate assumes the finding would pass after publishing. It leaves other findings fixed in the calculation.
+- Convert missing-llms.txt findings into a proposed file only when the site returned 404 or 410. The preview includes the proposed file and a downloadable Git patch. Approve the file before downloading either from the Remediation tab. The estimate assumes the finding would pass after publishing. It leaves other findings fixed in the calculation.
 - The API stores scan results for ten minutes and supports three active origins. It does not persist client records or plan usage. Use edge controls before exposing the service publicly.
 
 ## Framework and protocol support
@@ -91,7 +91,7 @@ Pass earns full credit, warning earns half, and fail earns zero. Unknown finding
 | Next.js and Vite-based React | Read-only initial HTML audit and manual public-directory deployment |
 | WordPress, WooCommerce, Shopify, and other platforms | Read-only initial HTML audit if the public origin permits crawling. Deployment depends on the host. |
 | JSON-LD and Open Graph | Syntax and presence checks. Merchant values remain unverified. |
-| Markdown, llms.txt, robots.txt, XML sitemap | Read-only detection. Generated Markdown is a cleaned text representation. Existing negotiation can be observed, with deployment managed by the site owner. |
+| Markdown, llms.txt, robots.txt, XML sitemap | Read-only detection. Generated Markdown preserves sampled headings, lists, web links, tables and code blocks. Existing negotiation can be observed, with deployment managed by the site owner. |
 | MCP, UCP, ACP, merchant APIs and payment flows | Integration support is pending. |
 
 JavaScript rendering, LLM extraction and model-driven simulation, merchant ownership verification, GitHub remediation PRs, verified Schema.org generation, persistent scan history, scheduled monitoring, tenant gateway, merchant commerce adapters, agency tools, and billing remain open. Automated code changes and customer deployment are outside the current workflow.

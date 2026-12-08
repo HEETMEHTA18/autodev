@@ -21,7 +21,7 @@ type Report = {
   attempts: number;
   pageLimit: number;
   artifacts: { name: string; text: string }[];
-  fix: null | { status: string; path: string; before: string; after: string; estimatedScore: number | null; instructions: string; rollback: string };
+  fix: null | { status: string; path: string; before: string; after: string; patch: string; estimatedScore: number | null; instructions: string; rollback: string };
 };
 type JobStatus =
   | { state: "running"; progress: Progress }
@@ -258,9 +258,11 @@ export default function AgentReady() {
             <p>{report.fix.instructions}</p>
             <p>Current evidence · {report.fix.before}</p>
             <pre>{report.fix.after}</pre>
+            <details><summary>Preview patch</summary><pre>{report.fix.patch}</pre></details>
             <p>{report.fix.rollback}</p>
             <label className={styles.check}><input type="checkbox" checked={approved} onChange={(event) => setApproved(event.target.checked)} /> Approve this file for download</label>
             <button disabled={!approved} onClick={() => download("llms.txt", report.fix!.after)}>Download approved file</button>
+            <button disabled={!approved} onClick={() => download("llms.patch", report.fix!.patch)}>Download patch</button>
           </> : <p>This audit has no supported file remediation. Review the findings for recommended changes.</p>}
         </section>}
         {tab === "Retrieval test" && <RetrievalTest pages={report.pages} baseline={comparison?.pages} />}

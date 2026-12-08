@@ -1,5 +1,6 @@
 import { parse } from "parse5";
 import { createHash } from "node:crypto";
+import { renderMarkdown } from "./markdown.mjs";
 
 const ignored = new Set(["head", "nav", "aside", "footer", "script", "style", "template", "noscript", "svg", "iframe"]);
 const productFields = ["name", "sku", "description", "price", "priceCurrency", "availability"];
@@ -88,7 +89,8 @@ function structuredFields(nodes, sourceUrl, extractedAt) {
 export function extractPage(html, url, extractedAt) {
   const nodes = [...elements(parse(html))];
   const first = (tag) => nodes.find((node) => node.tagName === tag);
-  const text = textContent(first("main") ?? first("body"), true);
+  const contentRoot = first("main") ?? first("body");
+  const text = textContent(contentRoot, true);
   const title = first("title") ? textContent(first("title")).slice(0, 300) : "";
   const description = attribute(nodes.find((node) => node.tagName === "meta" &&
     attribute(node, "name")?.toLowerCase() === "description") ?? {}, "content")?.slice(0, 500) ?? "";
@@ -102,6 +104,7 @@ export function extractPage(html, url, extractedAt) {
   const images = nodes.filter((node) => node.tagName === "img");
   return {
     url, extractedAt, title, description, text, headings, links, canonical,
+    markdown: renderMarkdown(contentRoot, url),
     contentHash: createHash("sha256").update(text).digest("hex"),
     hasMain: Boolean(first("main") || nodes.some((node) => attribute(node, "role") === "main")),
     hasLanguage: Boolean(attribute(first("html"), "lang")?.trim()),

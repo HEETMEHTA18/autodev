@@ -7,6 +7,7 @@ const apiOrigin = process.env.AGENT_READY_E2E_API_ORIGIN ? new URL(process.env.A
 const browser = await chromium.launch({ executablePath: process.env.AGENT_READY_CHROMIUM });
 try {
   const page = await browser.newPage({ viewport: { width: 1350, height: 1000 }, acceptDownloads: true });
+  page.setDefaultTimeout(12_000);
   await page.route("**/*", (route) => {
     const origin = new URL(route.request().url()).origin;
     return origin === root || origin === apiOrigin ? route.continue() : route.abort();
@@ -39,6 +40,11 @@ try {
     page.getByRole("button", { name: "Download approved file" }).click(),
   ]);
   assert.equal(file.suggestedFilename(), "llms.txt");
+  const [patch] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download patch" }).click(),
+  ]);
+  assert.equal(patch.suggestedFilename(), "llms.patch");
   await page.getByRole("button", { name: "Compare", exact: true }).click();
   await page.getByRole("button", { name: "Set baseline" }).click();
   assert.match(await page.getByRole("region", { name: "Compare reports" }).innerText(), /Score change · 0 points/);

@@ -56,6 +56,18 @@ test("extracts typed observations with provenance and without executing HTML", (
   });
 });
 
+test("Markdown preserves document structure and sanitizes exported links", () => {
+  const { markdown } = extractPage(`<main><h1>Getting started</h1>
+    <p>Use the <a href="/guide">guide</a> or <a href="javascript:void(0)">other text</a>.</p>
+    <table><tr><th>Name</th><th>Value</th></tr><tr><td>Color</td><td>Red</td></tr></table>
+    <pre><code>const value = 1;</code></pre><aside>Unrelated sidebar</aside></main>`, site, "2026-01-01");
+  assert.match(markdown, /## Getting started/);
+  assert.ok(markdown.includes("[guide](<" + site + "/guide>)"));
+  assert.match(markdown, /\| Name \| Value \|/);
+  assert.match(markdown, /const value = 1;/);
+  assert.doesNotMatch(markdown, /javascript:|Unrelated sidebar/);
+});
+
 test("honors robots, refuses off-origin redirects, deduplicates, and scores evidence", async () => {
   const seen = [];
   const result = await crawl(site, {
@@ -72,6 +84,7 @@ test("honors robots, refuses off-origin redirects, deduplicates, and scores evid
   assert.ok(report.coverage < 100);
   assert.ok(report.fix.estimatedScore > report.overall);
   assert.equal(report.fix.after, report.artifacts[0].text);
+  assert.ok(report.fix.patch.includes("+++ b/llms.txt"));
   assert.doesNotMatch(report.artifacts[1].text, /Unrelated navigation/);
   assert.equal(buildReport(result, "auto").overall, report.overall);
 });

@@ -70,3 +70,14 @@ jobs:
       - name: Build
         working-directory: apps/website
         run: pnpm build
+  agent-ready-test:
+    name: AgentReady Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pnpm install --frozen-lockfile --filter agent-ready-api
+      - run: pnpm --filter agent-ready-api test

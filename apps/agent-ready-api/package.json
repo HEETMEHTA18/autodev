@@ -5,6 +5,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "start": "node server.mjs",
+    "autofix": "node autofix-cli.mjs",
     "test": "node --test",
     "test:e2e": "node e2e.mjs"
   },

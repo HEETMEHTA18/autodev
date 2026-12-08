@@ -111,3 +111,24 @@ pnpm --filter website build
 
 
 For a live browser smoke test, point `AGENT_READY_E2E_ORIGIN` at an already running web deployment and set `AGENT_READY_CHROMIUM` to the installed Chromium executable. When the frontend uses a different development API origin, set `AGENT_READY_E2E_API_ORIGIN` too. Run `pnpm --filter agent-ready-api test:e2e`. The smoke test audits the public IANA example site and checks the report, downloads, baseline, and retrieval workflow. Assign an existing directory to `AGENT_READY_SCREENSHOTS` to capture desktop and mobile screenshots.
+
+## Apply an approved fix from the command line
+
+Run these commands from the AutoDevs checkout after installing dependencies. Audit the public site and export its JSON report within 24 hours of the audit. Use `public` for a website with an existing `public/` directory (including Next.js and Vite) or `static` with the directory the host publishes. Start with a clean target Git working tree so you can review the generated file.
+
+```sh
+pnpm --filter agent-ready-api autofix plan \
+  --report /absolute/path/agentready-report.json \
+  --site https://example.com \
+  --project /absolute/path/my-site \
+  --layout public
+
+pnpm --filter agent-ready-api autofix apply \
+  --report /absolute/path/agentready-report.json \
+  --site https://example.com \
+  --project /absolute/path/my-site \
+  --layout public \
+  --approve PASTE_REVIEWED_PLAN_SHA256
+```
+
+The plan previews an `llms.txt` built from eligible same-origin pages in a report that observed HTTP 404 or 410 for that file. The apply command binds approval to the origin, destination and proposed bytes. It creates the file atomically, refuses symlink destinations or a differing existing file, and leaves identical files intact. Run your project's usual build, review and deploy the change, then re-audit the public origin. The command itself edits one local file. Remove that file from the next deployment to roll it back.

@@ -36,7 +36,12 @@ test("enforces a public hostname and excludes reserved addresses", () => {
   assert.throws(() => publicUrl("https://localhost"));
   assert.throws(() => publicUrl("https://store.example.com:8080"));
   assert.throws(() => publicUrl("file:///tmp/example"));
-  assert.throws(() => publicUrl("https://user:pass@store.example.com"));
+  const credentialedUrl = new URL(site);
+  credentialedUrl.username = "fixture-user";
+  assert.throws(() => publicUrl(credentialedUrl.href), /Credentials/);
+  credentialedUrl.username = "";
+  credentialedUrl.password = crypto.randomUUID();
+  assert.throws(() => publicUrl(credentialedUrl.href), /Credentials/);
   for (const address of ["127.0.0.1", "10.0.0.1", "169.254.169.254", "100.64.0.1", "192.0.0.1", "::1", "fc00::1", "fe80::1", "::ffff:8.8.8.8"]) {
     assert.equal(isPublicAddress(address), false, address);
   }

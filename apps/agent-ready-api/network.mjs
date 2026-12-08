@@ -11,13 +11,20 @@ export function publicUrl(value) {
   if (typeof value !== "string" || value.length > 2048) throw new Error("Enter a valid website URL.");
   const url = new URL(value);
   const host = url.hostname;
-  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.port ||
+  rejectUrlCredentials(url);
+  if (!["http:", "https:"].includes(url.protocol) || url.port ||
       !host.includes(".") || host.endsWith(".") || ipaddr.isValid(host) ||
       /\.(localhost|local|internal|test|invalid|example|onion|home|lan|arpa)$/.test(host)) {
     throw new Error("Enter a public HTTP or HTTPS website hostname on its standard port.");
   }
   url.hash = "";
   return url;
+}
+
+function rejectUrlCredentials(url) {
+  if (url.username || url.password) {
+    throw new Error("Credentials in crawl URLs are forbidden.");
+  }
 }
 
 export function isPublicAddress(address) {
@@ -50,7 +57,8 @@ function createPinnedAgent(transport, url, pinned, signal) {
   const configuredProxy = process.env.AGENT_READY_CONNECT_PROXY;
   if (!configuredProxy) return agent;
   const proxy = new URL(configuredProxy);
-  if (proxy.protocol !== "http:" || proxy.username || proxy.password || proxy.pathname !== "/" ||
+  rejectUrlCredentials(proxy);
+  if (proxy.protocol !== "http:" || proxy.pathname !== "/" ||
       proxy.search || proxy.hash || url.protocol !== "https:") {
     throw new Error("The configured crawl proxy requires an HTTP proxy URL and an HTTPS destination.");
   }
@@ -98,15 +106,16 @@ export async function readPublic(url, parentSignal, accept = "*/*") {
   const agent = createPinnedAgent(transport, url, pinned, signal);
   try {
     return await new Promise((resolve, reject) => {
-      const request = transport.get(url, {
+      // Connect to the checked IP. Use the original hostname for HTTP routing and TLS identity.
+      const request = transport.get({
+        hostname: pinned.address,
+        port: transport === https ? 443 : 80,
+        servername: url.hostname,
+        path: url.pathname + url.search,
         agent,
         signal,
         maxHeaderSize: 16_384,
-        headers: { "user-agent": crawlerName, accept, "accept-encoding": "identity" },
-        lookup(_host, options, callback) {
-          if (options.all) callback(null, [pinned]);
-          else callback(null, pinned.address, pinned.family);
-        },
+        headers: { host: url.hostname, "user-agent": crawlerName, accept, "accept-encoding": "identity" },
       }, (response) => {
         const { statusCode: status, headers } = response;
         const location = headers.location;

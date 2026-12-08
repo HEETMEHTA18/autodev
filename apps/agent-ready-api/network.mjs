@@ -119,8 +119,12 @@ export async function readPublic(url, parentSignal, accept = "*/*") {
         } catch {
           // A missing or invalid media type cannot be used as crawl evidence.
         }
-        if (status !== 200 || (headers["content-encoding"] && headers["content-encoding"] !== "identity") ||
-            !/^(text\/|application\/(xhtml\+xml|xml)$)/.test(type)) {
+        if (status === 200 && headers["content-encoding"] && headers["content-encoding"] !== "identity") {
+          resolve({ status: 0, issue: "Unsupported response encoding", location, type: "", text: "" });
+          response.destroy();
+          return;
+        }
+        if (status !== 200 || !/^(text\/|application\/(xhtml\+xml|xml)$)/.test(type)) {
           resolve({ status, location, type, text: "" });
           response.destroy();
           return;

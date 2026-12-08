@@ -1,0 +1,3 @@
+# AgentReady implementation plan
+
+Keep the existing Next.js static export and add AgentReady to its navigation. Deploy a same-origin API service under /api/agent-ready without migrating existing routes. Build a bounded crawler, provenance-backed static extraction, explicit scoring coverage and a report. Add downloadable content and remediation previews. Verify the complete flow with controlled fixtures and a public crawl. Subsequent work requires durable tenant identity, job storage and scheduling before merchant integrations and billing can be enabled. Publish as a draft while acceptance criteria remain open.

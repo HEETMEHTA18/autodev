@@ -1,0 +1,20 @@
+{
+  "name": "agent-ready-api",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "test:e2e": "node e2e.mjs"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.5.9",
+    "ipaddr.js": "^2.3.0",
+    "parse5": "^8.0.0",
+    "robots-parser": "^3.0.1"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.57.0"
+  }
+}

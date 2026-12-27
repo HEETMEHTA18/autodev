@@ -155,7 +155,10 @@ func (s *Scanner) Scan() (*ScanResult, error) {
 
 	err := filepath.WalkDir(s.RootPath, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
-			return nil // skip errors
+			if path == s.RootPath {
+				return err
+			}
+			return nil // Skip inaccessible descendants.
 		}
 		// Skip hidden dirs and common noise
 		base := d.Name()

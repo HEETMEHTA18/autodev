@@ -152,7 +152,7 @@ AutoDev serves as the local environment automation and telemetry layer for devel
 
 ### ⚡ Automatic AI Rule Files & 99.8% Context Saving
 
-Whenever any AutoDev command is run in a project workspace, AutoDev automatically creates/updates standard AI rules files:
+When an AutoDev command runs in a project workspace without `--dry-run`, AutoDev can automatically create or update standard AI rules files:
 
 - [`.autodev-skills.md`](.autodev-skills.md) (Unified skills matrix, CLI cheatsheet, and environment telemetry)
 - [`.cursorrules`](.cursorrules) (Cursor AI agent rules)

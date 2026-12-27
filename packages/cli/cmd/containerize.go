@@ -70,6 +70,18 @@ func runContainerize(path string) error {
 		return fmt.Errorf("scan failed: %w", err)
 	}
 
+	devcontainerDir := filepath.Join(path, ".devcontainer")
+	dockerfilePath := filepath.Join(devcontainerDir, "Dockerfile")
+	devContainerPath := filepath.Join(devcontainerDir, "devcontainer.json")
+	vscodeDir := filepath.Join(path, ".vscode")
+	extConfigPath := filepath.Join(vscodeDir, "extensions.json")
+	if dryRun {
+		for _, output := range []string{dockerfilePath, devContainerPath, extConfigPath} {
+			fmt.Printf("  [dry-run] Would write: %s\n", output)
+		}
+		return nil
+	}
+
 	// 1. Determine base features and extensions
 	features := make(map[string]interface{})
 	var extensions []string
@@ -142,12 +154,10 @@ func runContainerize(path string) error {
 	extensions = append(extensions, "eamodio.gitlens")
 
 	// 2. Generate .devcontainer directory, Dockerfile, and devcontainer.json
-	devcontainerDir := filepath.Join(path, ".devcontainer")
 	if err := os.MkdirAll(devcontainerDir, 0755); err != nil {
 		return fmt.Errorf("create .devcontainer directory: %w", err)
 	}
 
-	dockerfilePath := filepath.Join(devcontainerDir, "Dockerfile")
 	dockerfileContent := `FROM mcr.microsoft.com/devcontainers/base:ubuntu
 
 # Pre-install base dependencies for AutoDev operations
@@ -162,10 +172,9 @@ RUN apt-get update && apt-get install -y \
 	}
 	fmt.Printf("  %s Generated DevContainer Dockerfile: %s\n", okStyle.Render("✓"), dockerfilePath)
 
-	devContainerPath := filepath.Join(devcontainerDir, "devcontainer.json")
 	dc := devContainerConfig{
-		Name:  "AutoDev Dev Container",
-		Build: &devContainerBuild{Dockerfile: "Dockerfile"},
+		Name:     "AutoDev Dev Container",
+		Build:    &devContainerBuild{Dockerfile: "Dockerfile"},
 		Features: features,
 		Customizations: map[string]interface{}{
 			"vscode": map[string]interface{}{
@@ -187,12 +196,10 @@ RUN apt-get update && apt-get install -y \
 	fmt.Printf("  %s Generated DevContainer config: %s\n", okStyle.Render("✓"), devContainerPath)
 
 	// 3. Generate .vscode/extensions.json
-	vscodeDir := filepath.Join(path, ".vscode")
 	if err := os.MkdirAll(vscodeDir, 0755); err != nil {
 		return fmt.Errorf("create .vscode directory: %w", err)
 	}
 
-	extConfigPath := filepath.Join(vscodeDir, "extensions.json")
 	extCfg := extensionsConfig{
 		Recommendations: extensions,
 	}

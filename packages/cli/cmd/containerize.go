@@ -35,7 +35,7 @@ func newContainerizeCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "containerize [path]",
 		Short: "Generate DevContainer and VSCode workspace configuration",
-		Long: `Scan the workspace to detect languages and technologies, then generate a 
+		Long: `Scan the workspace to detect languages and technologies, then generate a
 reproducible .devcontainer.json setup and recommended VSCode extension configurations.`,
 		Example: `  autodev containerize
   autodev containerize ./my-project`,
@@ -164,15 +164,15 @@ RUN apt-get update && apt-get install -y \
 
 	devContainerPath := filepath.Join(devcontainerDir, "devcontainer.json")
 	dc := devContainerConfig{
-		Name:  "AutoDev Dev Container",
-		Build: &devContainerBuild{Dockerfile: "Dockerfile"},
+		Name:     "AutoDev Dev Container",
+		Build:    &devContainerBuild{Dockerfile: "Dockerfile"},
 		Features: features,
 		Customizations: map[string]interface{}{
 			"vscode": map[string]interface{}{
 				"extensions": extensions,
 			},
 		},
-		PostCreateCmd: "curl -fsSL https://raw.githubusercontent.com/HEETMEHTA18/autodev/main/install.sh | bash && autodev setup --yes",
+		PostCreateCmd: `installer=$(curl -fsSL https://raw.githubusercontent.com/HEETMEHTA18/autodev/main/scripts/install.sh) && bash -c "$installer" && autodev setup --yes`,
 	}
 
 	dcData, err := json.MarshalIndent(dc, "", "  ")

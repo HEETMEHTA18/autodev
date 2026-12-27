@@ -1,10 +1,28 @@
 package scanner
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
 )
+
+func TestScan_MissingRoot(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "missing")
+	if _, err := New(path).Scan(); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("Scan() error = %v, want os.ErrNotExist", err)
+	}
+}
+
+func TestScan_EmptyRoot(t *testing.T) {
+	result, err := New(t.TempDir()).Scan()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(result.Technologies) != 0 {
+		t.Errorf("expected no technologies, got %v", result.Technologies)
+	}
+}
 
 func TestScan_NodeProject(t *testing.T) {
 	// Create temp directory simulating a Next.js project

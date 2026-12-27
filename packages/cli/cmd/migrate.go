@@ -41,7 +41,7 @@ func runMigrate() error {
 	}
 	pathsToMigrate = append(pathsToMigrate, ".autodev.json")
 
-	migratedCount := 0
+	count := 0
 
 	for _, p := range pathsToMigrate {
 		if _, err := os.Stat(p); os.IsNotExist(err) {
@@ -74,6 +74,12 @@ func runMigrate() error {
 		baseWithoutExt = baseWithoutExt[:len(baseWithoutExt)-len(ext)]
 
 		newPath := filepath.Join(dir, baseWithoutExt+".yaml")
+		backupPath := p + ".bak"
+		if dryRun {
+			fmt.Printf("    [dry-run] Would write %s and rename %s to %s\n", newPath, p, backupPath)
+			count++
+			continue
+		}
 
 		err = os.WriteFile(newPath, yamlData, 0644)
 		if err != nil {
@@ -83,21 +89,22 @@ func runMigrate() error {
 		fmt.Printf("    %s Created YAML config: %s\n", okStyle.Render("✓"), newPath)
 
 		// Backup the old JSON file
-		backupPath := p + ".bak"
 		err = os.Rename(p, backupPath)
 		if err != nil {
 			fmt.Printf("    %s Failed to backup legacy file: %v\n", warnStyle.Render("✗"), err)
 		} else {
 			fmt.Printf("    %s Legay file backed up to: %s\n", okStyle.Render("✓"), backupPath)
 		}
-		migratedCount++
+		count++
 	}
 
 	fmt.Println()
-	if migratedCount == 0 {
+	if count == 0 {
 		fmt.Println("  No legacy JSON configuration files found to migrate.")
+	} else if dryRun {
+		fmt.Printf("  [dry-run] Would migrate %d legacy configuration files.\n", count)
 	} else {
-		fmt.Printf(okStyle.Render("  ✓ Successfully migrated %d legacy configuration files!\n"), migratedCount)
+		fmt.Printf(okStyle.Render("  ✓ Successfully migrated %d legacy configuration files!\n"), count)
 	}
 	fmt.Println()
 	PrintGitHubCTA()

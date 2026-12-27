@@ -52,6 +52,13 @@ func runCI(path string) error {
 		return fmt.Errorf("scan failed: %w", err)
 	}
 
+	workflowDir := filepath.Join(path, ".github", "workflows")
+	ciFilePath := filepath.Join(workflowDir, "ci.yml")
+	if dryRun {
+		fmt.Printf("  [dry-run] Would write CI workflow: %s\n", ciFilePath)
+		return nil
+	}
+
 	// Determine primary language/tech
 	primaryTech := "node"
 	for _, t := range result.Technologies {
@@ -74,13 +81,10 @@ func runCI(path string) error {
 		}
 	}
 
-	// Workflow files directory
-	workflowDir := filepath.Join(path, ".github", "workflows")
 	if err := os.MkdirAll(workflowDir, 0755); err != nil {
 		return fmt.Errorf("create .github/workflows directory: %w", err)
 	}
 
-	ciFilePath := filepath.Join(workflowDir, "ci.yml")
 	var ciContent string
 
 	switch primaryTech {

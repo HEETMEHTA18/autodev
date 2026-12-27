@@ -59,7 +59,7 @@ focused commands below when you already know what you want to do.`,
 		if cmd.Name() == "start" && cmd.Parent() != nil && cmd.Parent().Name() == "mcp" {
 			return
 		}
-		if cmd.Name() == "help" || (cmd.Name() == "autodev" && len(args) == 0) {
+		if dryRun || cmd.Name() == "help" || (cmd.Name() == "autodev" && len(args) == 0) {
 			return
 		}
 		AutoGenerateRulesSilent(".")

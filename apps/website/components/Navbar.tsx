@@ -59,6 +59,7 @@ export default function Navbar() {
     { name: "Features", href: "/#features" },
     { name: "Profiles", href: "/#profiles" },
     { name: "GitHub Scanner", href: "/#github-scanner" },
+    { name: "AgentReady", href: "/agent-ready" },
     { name: "Docs", href: "/docs" },
   ];
 

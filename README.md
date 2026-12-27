@@ -279,3 +279,6 @@ To understand the whole project delete the project_context.md from the root so t
 ## 📜 License
 
 MIT © [AutoDev Contributors](https://github.com/HEETMEHTA18/autodev/graphs/contributors)
+## AgentReady
+
+AgentReady adds a public website audit at `/agent-ready` to the AutoDevs website. It samples public HTML and reports readiness findings, scoring coverage, and downloadable content. The feature branch includes a separate API process to preserve the main site's static deployment. See the [AgentReady setup and scoring guide](apps/agent-ready-api/README.md).
